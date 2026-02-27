@@ -54,7 +54,8 @@ network:
   ethernets:
     nic0:
       match:
-        name: e*
+        name: eth0
+      set-name: eth0
       dhcp4: false
       dhcp6: false
       addresses:
