@@ -4,6 +4,8 @@
 # Run on ONE node (e.g., node1) after the cluster is initialized and stable.
 
 echo "Creating the Virtual IP (VIP) Resource..."
+ssh -o StrictHostKeyChecking=no root@192.168.100.11 <<EOF
+
 # 1. Virtual IP (ClusterIP)
 # We use the standard OCF (Open Cluster Framework) IPaddr2 resource agent.
 # It dynamically binds the IP 192.168.100.50 to the active node's eth0 interface.
@@ -19,7 +21,7 @@ echo "Creating the Apache HTTPD Resource..."
 # serving content, not just checking if the PID exists.
 pcs resource create WebSite ocf:heartbeat:apache \
     configfile=/etc/httpd/conf/httpd.conf \
-    statusurl="http://127.0.0.1/server-status" \
+    statusurl="http://localhost/server-status" \
     op monitor interval=30s
 
 echo "Applying Colocation Constraint..."
@@ -39,3 +41,4 @@ pcs constraint order ClusterIP then WebSite
 
 echo "Phase 2 Resources Configuration Complete!"
 echo "Run 'pcs status' to view the active state of ClusterIP and WebSite."
+EOF

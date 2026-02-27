@@ -6,6 +6,8 @@
 CLUSTER_AUTH_PASS="hacluster123"
 
 echo "Authenticating pcsd..."
+ssh -o StrictHostKeyChecking=no root@192.168.100.11 <<EOF
+
 # 'pcs host auth' uses the hacluster accounts over TCP 2224 to exchange keys
 # and authenticate the nodes to each other so 'pcs' commands can be run from any node.
 pcs host auth node1 node2 -u hacluster -p ${CLUSTER_AUTH_PASS}
@@ -30,3 +32,4 @@ pcs property set no-quorum-policy=ignore
 pcs resource defaults update resource-stickiness=100
 
 echo "Cluster initialized constraints and properties updated."
+EOF

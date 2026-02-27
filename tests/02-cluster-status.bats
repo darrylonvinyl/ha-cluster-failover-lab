@@ -8,7 +8,7 @@
   # but it won't be fully formed. We look for 'Votes' to equal 2.
   run corosync-quorumtool -s
   [ "$status" -eq 0 ]
-  [[ "$output" =~ "Total votes:              2" ]]
+  [[ "$output" =~ "Total votes:      2" ]]
 }
 
 @test "[Cluster] Pacemaker DC (Designated Controller) is elected" {
@@ -21,14 +21,14 @@
 
 @test "[Cluster] STONITH is globally enabled" {
   # pcs property shows cluster-wide attributes. If STONITH is disabled, life is bad.
-  run pcs property show stonith-enabled
+  run pcs property config stonith-enabled
   [ "$status" -eq 0 ]
-  [[ "$output" =~ "stonith-enabled: true" ]]
+  [[ "$output" =~ "stonith-enabled=true" ]]
 }
 
 @test "[Cluster] No-Quorum-Policy is set to ignore" {
   # Essential for a two-node cluster to survive a single node failure.
-  run pcs property show no-quorum-policy
+  run pcs property config no-quorum-policy
   [ "$status" -eq 0 ]
-  [[ "$output" =~ "no-quorum-policy: ignore" ]]
+  [[ "$output" =~ "no-quorum-policy=ignore" ]]
 }

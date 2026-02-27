@@ -16,12 +16,12 @@ teardown() {
 }
 
 @test "[Simulate] Node1 failure correctly triggers VIP and WebSite migration to Node2" {
-  # First, ensure we have a master shadow file.
+  # First, ensure we have a master shadow fileq.
   pcs cluster cib /tmp/bats_cib.xml
   
-  # Inject a massive failure: We tell crm_simulate (-x /tmp/bats_cib.xml) that node1 is DEAD (-N node1=down).
+  # Inject a massive failure: We tell crm_simulate (-x /tmp/bats_cib.xml) that node1 is DEAD (-d node1).
   # The simulator calculates the resulting state transitions (-S) and outputs them.
-  run crm_simulate -S -x /tmp/bats_cib.xml -N node1=down
+  run crm_simulate -S -x /tmp/bats_cib.xml -d node1
   
   # 1. crm_simulate should return 0 (meaning the simulation parsed the rules successfully, even though a node died).
   [ "$status" -eq 0 ]
@@ -38,11 +38,11 @@ teardown() {
   
   # Inject a resource-level failure: The ClusterIP (VIP) monitor fails completely on both nodes.
   # This tests our INFINITY colocation rule. If the IP dies, Apache MUST die.
-  run crm_simulate -S -x /tmp/bats_cib.xml -O ClusterIP_monitor_0@node1=fail -O ClusterIP_monitor_0@node2=fail
+  run crm_simulate -S -x /tmp/bats_cib.xml -i ClusterIP_monitor_20000@node1=1 -i ClusterIP_monitor_20000@node2=1
   
   [ "$status" -eq 0 ]
   
-  # We assert that because ClusterIP is dead, the CRM issues a forced "Stop" command for WebSite.
-  [[ "$output" =~ "Stop" ]]
+  # We assert that because ClusterIP is dead, the CRM issues a forced "stop" command for WebSite.
+  [[ "$output" =~ "stop" ]]
   [[ "$output" =~ "WebSite" ]]
 }
