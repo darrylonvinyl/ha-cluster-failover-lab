@@ -15,8 +15,11 @@ for IP in "${NODES[@]}"; do
         echo -e "192.168.100.11\tnode1.ha.lab\tnode1" >> /etc/hosts
         echo -e "192.168.100.12\tnode2.ha.lab\tnode2" >> /etc/hosts
 
-        dnf install -y pacemaker pcs corosync fence-agents-all httpd wget sshpass
+        dnf install -y 'dnf-command(config-manager)'
+        dnf config-manager --set-enabled highavailability
+        dnf install -y pacemaker pcs corosync fence-agents-all httpd wget firewalld sshpass
         
+        systemctl enable --now firewalld
         firewall-cmd --permanent --add-service=high-availability
         firewall-cmd --permanent --add-service=http
         firewall-cmd --reload

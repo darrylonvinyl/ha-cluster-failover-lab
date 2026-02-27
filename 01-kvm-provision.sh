@@ -19,6 +19,7 @@ fi
 cat <<EOF > /tmp/${NETWORK_NAME}.xml
 <network>
   <name>${NETWORK_NAME}</name>
+  <forward mode="nat"/>
   <bridge name="virbr-ha" stp="on" delay="0"/>
   <mac address='52:54:00:11:22:33'/>
   <domain name='${DOMAIN}'/>
@@ -68,6 +69,7 @@ EOF
 
     cat <<EOF > /tmp/${NODE_NAME}-user-data
 #cloud-config
+disable_root: false
 ssh_pwauth: True
 chpasswd:
   users:
@@ -77,6 +79,9 @@ chpasswd:
   expire: False
 runcmd:
   - hostnamectl set-hostname ${NODE_NAME}.${DOMAIN}
+  - echo "PermitRootLogin yes" > /etc/ssh/sshd_config.d/01-permitrootlogin.conf
+  - sed -i 's/PasswordAuthentication no/PasswordAuthentication yes/g' /etc/ssh/sshd_config.d/*.conf || true
+  - systemctl restart sshd
 EOF
 
     cloud-localds --network-config /tmp/${NODE_NAME}-network-config "${IMAGE_DIR}/${NODE_NAME}-seed.iso" /tmp/${NODE_NAME}-user-data /tmp/${NODE_NAME}-meta-data
